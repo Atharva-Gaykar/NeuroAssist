@@ -5,6 +5,6 @@ import os
 if "GROQ_API_KEY" not in os.environ:
     os.environ["GROQ_API_KEY"] = settings.GROQ_API_KEY
 message_summarising_agent=ChatGroq(
-    model="meta-llama/llama-4-scout-17b-16e-instruct",
+    model="openai/gpt-oss-20b",
     temperature=0.1,
 )

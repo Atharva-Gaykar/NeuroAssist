@@ -7,6 +7,6 @@ if "GROQ_API_KEY" not in os.environ:
 
 
 query_rewrite_agent=ChatGroq(
-    model="qwen/qwen3.6-27b",
+    model="qwen/qwen3.8-27b",
     temperature=0.1,
 )

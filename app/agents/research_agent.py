@@ -12,7 +12,7 @@ if "GROQ_API_KEY" not in os.environ:
     os.environ["GROQ_API_KEY"] = settings.GROQ_API_KEY
 
 base_chat_llm=ChatGroq(
-    model="qwen/qwen3.6-27b",
+    model="qwen/qwen3.8-27b",
     temperature=0.1,
 )
 
