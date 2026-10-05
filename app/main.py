@@ -246,6 +246,7 @@ async def register_patient(
 @app.post("/api/signin")
 @limiter.limit("2/minute")
 async def sign_in(
+    request: Request,
     email: str = Form(...),
     password: str = Form(...),
     db: AsyncSession = Depends(get_db)
