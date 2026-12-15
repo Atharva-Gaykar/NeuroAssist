@@ -7,10 +7,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 class Settings(BaseSettings):
-    # --- Project Metadata ---
+    #  Project Metadata 
     PROJECT_NAME: str = "Brain Tumor Project"
     
-    # --- API Keys  ---
+    # API Keys 
     COHERE_API_KEY: str
     SERP_API_KEY: str
     GROQ_API_KEY: str
@@ -21,8 +21,6 @@ class Settings(BaseSettings):
     PINECONE_ENVIRONMENT: str
     # aws_access_key_id : str
     # aws_secret_access_key: str
-    
-
     # S3 compatible storage.
     AWS_ENDPOINT_URL_S3:str
     AWS_ACCESS_KEY_ID:str
@@ -30,14 +28,13 @@ class Settings(BaseSettings):
     AWS_REGION:str
     NEON_BUCKET:str
 
-    # --- Database Configuration ---
+    # Database Configuration 
     # Automatically falls back to local if not provided (useful for AWS RDS later)
     DATABASE_URL: str
 
     LANGGRAPH_DB_URL:str
 
-    # --- Redis Configuration ---
-
+    #Redis Configuration 
     REDIS_URL: str
 
     # This tells Pydantic where to find the .env file
@@ -50,4 +47,4 @@ class Settings(BaseSettings):
 # Create a singleton instance to be used across the app
 settings = Settings()
 
-# On HF Spaces: write JSON content to temp file
+

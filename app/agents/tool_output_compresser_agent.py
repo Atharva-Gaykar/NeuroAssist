@@ -7,6 +7,6 @@ if "GROQ_API_KEY" not in os.environ:
 
 
 tool_output_compresser_agent=ChatGroq(
-    model="llama-3.1-8b-instant",
+    model="openai/gpt-oss-20b",
     temperature=0.05,
 )
