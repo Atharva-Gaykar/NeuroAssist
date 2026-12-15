@@ -9,6 +9,7 @@ import uuid
 
 
 Base=declarative_base()
+
 class Patient(Base):
     __tablename__ = "patients"
 
@@ -20,11 +21,12 @@ class Patient(Base):
     city = Column(String(100), nullable=True)
     state = Column(String(100), nullable=True)
     country = Column(String(100), nullable=True)
-    tumor_type = Column(String(100), nullable=False)
 
-    # MRI stored in Cloudinary/object storage, not in the DB
-    mri_image_url = Column(String(500), nullable=True)
-    mri_image_public_id = Column(String(255), nullable=True)  # e.g. Cloudinary public_id, for deletion/updates
+    # NULL until the MRI is classified; consider an Enum in production
+    tumor_type = Column(String(100), nullable=True)
+
+    # object-store key, set only after classification succeeds
+    mri_file_key = Column(String(500), nullable=True)
 
     # One thread per patient for persistent conversational context
     user_chat_thread = Column(UUID(as_uuid=True), default=uuid.uuid4, unique=True, index=True, nullable=False)
@@ -35,7 +37,7 @@ class Patient(Base):
 
 
 
-async def create_tables():
+async def create_table():
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 
@@ -43,7 +45,7 @@ async def create_tables():
 import asyncio
 
 # if __name__ == "__main__":
-#     asyncio.run(create_tables())
-#     print("Tables created successfully")
+#     asyncio.run(create_table())
+#     print("Table created successfully")
 
 
