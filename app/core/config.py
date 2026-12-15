@@ -19,8 +19,8 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440
     PINECONE_API_KEY: str
     PINECONE_ENVIRONMENT: str
-    aws_access_key_id : str
-    aws_secret_access_key: str
+    # aws_access_key_id : str
+    # aws_secret_access_key: str
     
 
     # S3 compatible storage.
@@ -39,7 +39,7 @@ class Settings(BaseSettings):
     # --- Redis Configuration ---
 
     REDIS_URL: str
-    # --- File Paths (Dynamic for Local/Cloud compatibility) ---
+
     # This tells Pydantic where to find the .env file
     model_config = SettingsConfigDict(
         env_file=str(BASE_DIR / ".env"),
