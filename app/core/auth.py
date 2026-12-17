@@ -12,7 +12,6 @@ from app.database.connection import get_db
 from app.database.models import Patient
 
 
-# CONFIG
 
 
 SECRET_KEY = settings.SECRET_KEY
@@ -25,9 +24,8 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 security = HTTPBearer(auto_error=False)
 
 
-# TOKEN LOGIC
-
-
+# This function is used after registration or login to create a JWT token for the user. It takes a dictionary of data (usually containing the user's ID) and returns a signed JWT token that includes an expiration time. 
+# The token is stored at client side and it will be sent in authorization headers of HTTP request  to access protected resources.
 def create_access_token(data: dict) -> str:
     """
     Create a JWT access token with UTC-aware expiration
@@ -46,6 +44,8 @@ def create_access_token(data: dict) -> str:
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
 
 
+
+# This function is used to verify the token , if its valid it returns the payload (which contains information such as the patient's ID) otherwise it raises an HTTPException with a 401 status code.
 def verify_token(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ) -> dict:
@@ -59,6 +59,10 @@ def verify_token(
         )
 
     try:
+
+        # The token is extracted from the HTTPAuthorizationCredentials object, which is provided by FastAPI's dependency injection system. The token is then decoded using the secret key and algorithm specified in the configuration. 
+        # If the token is valid, the payload (which contains information such as the patient's ID) is returned.
+        #  If the token is invalid or expired, an HTTPException with a 401 status code is raised.
         token = credentials.credentials
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
 
@@ -95,6 +99,9 @@ async def get_current_patient(
             Patient.id == patient_id
         )
     )
+
+
+    
 
     patient = result.scalars().first()
 

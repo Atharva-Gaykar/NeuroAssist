@@ -9,13 +9,16 @@ from app.aigraph.state import NeuroAssistState
 
 
 async def chat_node(state: NeuroAssistState, config: RunnableConfig):
+
     # Current user question is the latest message
     question = state["chat_agent_messages"][-1].content
 
     # Everything before that is conversation history
     chat_history = state["chat_agent_messages"][:-1]
 
-    # ---------- Langmem SUMMARIZATION LOGIC ----------
+
+    # Here we will sumarize the chat history to keep the context manageable for the model. This is especially useful if the conversation is long.
+
     summarization_result =summarize_messages(
         chat_history,
         running_summary=state.get("chat_summary"),

@@ -15,7 +15,7 @@ import os
 import markdown
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.database.connection import SessionLocal, get_db
-from app.core.auth import verify_token, create_access_token, hash_password, verify_password,get_current_patient
+from app.core.auth import  create_access_token, hash_password, verify_password,get_current_patient
 from app.database.crud import ( get_patient_by_email,create_patient,update_patient_data)
 import uuid
 from app.database.models import Patient
@@ -23,7 +23,6 @@ from pathlib import Path
 from datetime import datetime
 from app.core.config import settings
 import io
-from app.CNN.cnnapi import process_tumor_detection
 from app.database.connection import pool
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from collections.abc import AsyncIterable
@@ -36,8 +35,6 @@ from fastapi.responses import JSONResponse
 from app.core.schemas import TokenResponse, ChatRequest
 from app.aigraph.helpers import get_graph_input, initialize_patient_graph_state
 from app.core.s3 import presigned_upload_url, PresignRequest,sign_put
-
-
 
 
 
@@ -68,6 +65,8 @@ async def lifespan(app: FastAPI):
     # Redis connection
     app.state.redis = redis.Redis.from_url(settings.REDIS_URL, decode_responses=True)
     yield
+
+
     # Close the database connection pool
 
     await app.state.redis.aclose
@@ -121,8 +120,6 @@ async def register_patient(
             )
 
 
-
-    
         patient_data = {
             "username": username,
             "email": email,
@@ -151,7 +148,6 @@ async def register_patient(
             "success": True,
             "token": token,
             "patient": {
-                "id": new_patient.id,
                 "username": new_patient.username,
             },
         }
@@ -273,7 +269,7 @@ async def resend_presigned_upload_url(
         raise HTTPException(409, f"Task is already {task['status']}")
     if await r.hincrby(key, "resends", 1) > MAX_RESENDS:
         raise HTTPException(429, "Resend limit reached, start a new upload")
-
+    
     res = await sign_put(task["file_key"], task["content_type"])
     await r.expire(key, TASK_TTL)  # extend the window
 
@@ -367,8 +363,6 @@ async def get_classification_status(
     return out
                               
                         
-
-
 @app.post(
     "/api/chat/message",
     response_class=EventSourceResponse
@@ -516,4 +510,6 @@ if __name__ == "__main__":
 
 
 
-
+# ServerSentEvent
+# ServerSentEvent is an object that lets you define the data and SSE-specific fields of an event.
+# Instead of yielding just an Item, you yield a ServerSentEvent object that contains the item and additional metadata.
