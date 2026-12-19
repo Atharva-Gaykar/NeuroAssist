@@ -138,7 +138,7 @@ async def register_patient(
 
         token = create_access_token(
                     {
-                        "patient_id": new_patient.id,
+                        "patient_uuid": new_patient.patient_uuid,
                     }
                 )
 
@@ -190,7 +190,7 @@ async def sign_in(
         )
 
     token = create_access_token({
-        "patient_id": user.id,
+        "patient_uuid": user.patient_uuid,
     })
 
     return {
@@ -230,13 +230,13 @@ async def send_presigned_upload_url(
         raise HTTPException(409, "MRI already processed")
 
     task_id = uuid.uuid4().hex
-    res = await presigned_upload_url(str(patient.id), req, task_id)
+    res = await presigned_upload_url(str(patient.patient_uuid), req, task_id)
 
     key = task_key(task_id)
 
     await r.hset(key, mapping={
         "status": "PENDING_UPLOAD",
-        "patient_id": str(patient.id),
+        "patient_uuid": str(patient.patient_uuid),
         "file_key": res["file_key"],
         "content_type": req.content_type,
         "resends": 0,
@@ -263,7 +263,7 @@ async def resend_presigned_upload_url(
     task = await r.hgetall(key)
 
     # same 404 for missing and not-yours, so task ids can't be probed
-    if not task or task["patient_id"] != str(patient.id):
+    if not task or task["patient_uuid"] != str(patient.patient_uuid):
         raise HTTPException(404, "Task not found or expired")
     if task["status"] != "PENDING_UPLOAD":
         raise HTTPException(409, f"Task is already {task['status']}")
@@ -334,7 +334,7 @@ async def get_classification_status(
         raise HTTPException(404, "Task not found or expired")
 
     # same 404 for "not yours", so task ids can't be probed
-    if task.get("patient_id") != str(patient.id):
+    if task.get("patient_uuid") != str(patient.patient_uuid):
         raise HTTPException(404, "Task not found or expired")
 
     status = task["status"]
@@ -349,14 +349,14 @@ async def get_classification_status(
             logger.error("task %s is DONE with no tumor_type", task_id)
             raise HTTPException(500, "Result unavailable, please try again")
 
-        saved = await update_patient_data(db, patient.id, tumor_type, task["file_key"])
+        saved = await update_patient_data(db, patient.patient_uuid, tumor_type, task["file_key"])
 
         # only the first poll that wins the claim initializes the graph
         if saved is not None:
             try:
                 await initialize_patient_graph_state(graph=request.app.state.graph, patient=saved)
             except Exception:
-                logger.exception("graph init failed for patient %s", patient.id)
+                logger.exception("graph init failed for patient %s", patient.patient_uuid)
 
         out["tumor_type"] = tumor_type
 
@@ -410,7 +410,7 @@ async def chat_message(
     # LangGraph configuration
     config = {
         "configurable": {
-            "user_id": patient.id,
+            "user_id": patient.patient_uuid,
             "thread_id": str(patient_chat_thread),
         }
     }

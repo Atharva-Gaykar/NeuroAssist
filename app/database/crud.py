@@ -22,7 +22,7 @@ async def create_patient(db: AsyncSession, patient_data: dict):
         email=patient_data["email"],
         password_hash=patient_data["password"],
         city=patient_data.get("city"),
-
+        patient_uuid=uuid.uuid4(),
         state=patient_data.get("state"),
         country=patient_data.get("country"),
     )
@@ -32,10 +32,10 @@ async def create_patient(db: AsyncSession, patient_data: dict):
     return new_patient
 
 # This will return None when any one of the conditions is not met, i.e., if the patient doesn't exist or if the tumor_type is already set. This prevents overwriting existing tumor_type data.
-async def update_patient_data(db: AsyncSession, patient_id: int, tumor_type: str, file_key: str,):
+async def update_patient_data(db: AsyncSession, patient_uuid: uuid.UUID, tumor_type: str, file_key: str,):
 
     result = await db.execute(
-        select(Patient).where(Patient.id == patient_id, Patient.tumor_type.is_(None))
+        select(Patient).where(Patient.patient_uuid == patient_uuid, Patient.tumor_type.is_(None))
     )
 
     # This will return None when any one of the conditions is not met, i.e., if the patient doesn't exist or if the tumor_type is already set. This prevents overwriting existing tumor_type data.

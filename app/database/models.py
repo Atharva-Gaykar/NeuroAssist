@@ -14,24 +14,32 @@ class Patient(Base):
     __tablename__ = "patients"
 
     id = Column(Integer, primary_key=True, index=True)
+
+    # non- sequential unique identifier  
+    patient_uuid = Column(UUID(as_uuid=True),default=uuid.uuid4,unique=True,index=True,nullable=False)
+
     username = Column(String(100), index=True, nullable=False)
+
     email = Column(String(255), unique=True, index=True, nullable=False)
+
     password_hash = Column(String(60), nullable=False)  # bcrypt/argon2 hash only, never plaintext
 
     city = Column(String(100), nullable=True)
-    state = Column(String(100), nullable=True)
-    country = Column(String(100), nullable=True)
 
+    state = Column(String(100), nullable=True)
+
+    country = Column(String(100), nullable=True)
     # NULL until the MRI is classified; consider an Enum in production
     tumor_type = Column(String(100), nullable=True)
 
     # object-store key, set only after classification succeeds
     mri_file_key = Column(String(500), nullable=True)
 
-    # One thread per patient for persistent conversational context
+    # replace all use
     user_chat_thread = Column(UUID(as_uuid=True), default=uuid.uuid4, unique=True, index=True, nullable=False)
 
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
 

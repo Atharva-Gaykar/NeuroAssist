@@ -66,7 +66,7 @@ def verify_token(
         token = credentials.credentials
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
 
-        patient_id = payload.get("patient_id")
+        patient_id = payload.get("patient_uuid")
         if patient_id is None:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
@@ -92,11 +92,11 @@ async def get_current_patient(
     Fetch the logged-in patient from DB using JWT payload
     """
 
-    patient_id = token_data.get("patient_id")
+    patient_id = token_data.get("patient_uuid")
 
     result = await db.execute(
         select(Patient).where(
-            Patient.id == patient_id
+            Patient.patient_uuid == patient_id
         )
     )
 
