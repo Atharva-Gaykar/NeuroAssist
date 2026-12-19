@@ -34,7 +34,7 @@ from slowapi.errors import RateLimitExceeded
 from fastapi.responses import JSONResponse
 from app.core.schemas import TokenResponse, ChatRequest
 from app.aigraph.helpers import get_graph_input, initialize_patient_graph_state
-from app.core.s3 import presigned_upload_url, PresignRequest,sign_put
+from app.objectstore.s3 import presigned_upload_url, PresignRequest,sign_put
 
 
 
